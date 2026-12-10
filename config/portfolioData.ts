@@ -139,7 +139,7 @@ export const projectsData: ProjectItem[] = [
         "Sports trading platform built with React.js, TypeScript, Material UI, Styled-Components, and Firebase.",
     },
     btnGit: "",
-    btnLive: "https://play-trading.com/",
+    btnLive: "",
     featured: true,
   },
   {
@@ -155,7 +155,7 @@ export const projectsData: ProjectItem[] = [
         "Web platform built for SolTech Group enabling Colombians to generate income certifications online with digital signatures and QR verification.",
     },
     btnGit: "",
-    btnLive: "https://www.certidigital.com.co/index.php",
+    btnLive: "",
     featured: true,
   },
   {
@@ -171,7 +171,7 @@ export const projectsData: ProjectItem[] = [
         "Full corporate website redesign for Colombian technology solutions company SolTech Group.",
     },
     btnGit: "",
-    btnLive: "https://www.soltechgroup.net/",
+    btnLive: "",
     featured: true,
   },
   {
