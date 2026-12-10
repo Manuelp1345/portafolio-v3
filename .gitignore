@@ -33,3 +33,7 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# impeccable review captures
+.impeccable/review/
+.impeccable/surface-brief-home.md

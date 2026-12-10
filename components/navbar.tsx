@@ -1,243 +1,189 @@
 "use client";
-import {
-  Navbar as NextUINavbar,
-  NavbarContent,
-  NavbarMenu,
-  NavbarMenuToggle,
-  NavbarItem,
-  NavbarMenuItem,
-} from "@nextui-org/navbar";
-import { Link } from "@nextui-org/link";
-import {
-  Dropdown,
-  DropdownTrigger,
-  DropdownMenu,
-  DropdownItem,
-  Button,
-  Selection,
-} from "@nextui-org/react";
-import { link as linkStyles } from "@nextui-org/theme";
-import { languageConfig, siteConfig } from "@/config/site";
-import NextLink from "next/link";
-import clsx from "clsx";
-import { GithubIcon, DiscordIcon } from "@/components/icons";
-import { useMemo, useState, useEffect } from "react";
-import { useDispatch, useSelector } from "react-redux";
 
-import { Language, changeLanguage } from "../config/language/languageSlice";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/config/store";
-import TranslateIcon from "@mui/icons-material/Translate";
-import LinkedInIcon from "@mui/icons-material/LinkedIn";
+import { Language, changeLanguage } from "@/config/language/languageSlice";
+import { copyByLocale, portfolioLinks } from "@/config/portfolioData";
 
 export const Navbar = () => {
   const { value: language } = useSelector((state: RootState) => state.language);
-  const [IsScrollTop, setIsScrollTop] = useState(true);
+  const dispatch = useDispatch();
+  const locale = language === Language.Spanish ? "spanish" : "english";
+  const copy = copyByLocale[locale];
 
-  const [selectedKeys, setSelectedKeys] = useState<Selection>(
-    new Set(["español"])
-  );
-  const setLanguage = useDispatch();
-
-  const selectedValue = useMemo(() => {
-    const values = Array.from(selectedKeys).join(", ").replaceAll("_", " ");
-
-    setLanguage(changeLanguage(values));
-
-    let displayValue = "";
-    switch (values) {
-      case languageConfig.english.btnLanguage:
-        displayValue = languageConfig.spanish.btnLanguage;
-        break;
-      case languageConfig.english.btnLanguage2:
-        displayValue = languageConfig.spanish.btnLanguage2;
-        break;
-      case languageConfig.spanish.btnLanguage:
-        displayValue = languageConfig.english.btnLanguage;
-        break;
-      case languageConfig.spanish.btnLanguage2:
-        displayValue = languageConfig.english.btnLanguage2;
-        break;
-      default:
-        displayValue = language === Language.Spanish ? "Español" : "English";
-    }
-
-    return displayValue;
-  }, [selectedKeys, setLanguage, language]);
-
-  const handleLanguageChange = (keys: Selection) => {
-    setSelectedKeys(keys);
-    return;
-  };
-
-  const handleScroll = () => {
-    if (window.window.scrollY > 0) {
-      setIsScrollTop(false);
-    } else {
-      setIsScrollTop(true);
-    }
-  };
+  const [scrolled, setScrolled] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-    };
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const toggleLanguage = (target: Language) => {
+    dispatch(changeLanguage(target));
+  };
+
   return (
-    <NextUINavbar
-      shouldHideOnScroll
-      className={`md:bg-transparent backdrop-filter-none hover:bg-default transition-all ease-in-out ${
-        !IsScrollTop && "sm:bg-opacity-80 sm:bg-default "
+    <header
+      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+        scrolled
+          ? "border-b border-white/10 bg-void/80 backdrop-blur-md"
+          : "bg-transparent"
       }`}
-      maxWidth="xl"
-      position="sticky"
     >
-      <NavbarContent
-        className={`basis-1/5 sm:basis-full transition-all ease-in-out ${
-          !IsScrollTop && "md:bg-opacity-80 md:bg-default rounded-b-lg"
-        }`}
-        justify="start"
-      >
-        <ul className="hidden lg:flex gap-4 justify-start ml-2 sm:mx-2 md:mx-10 lg:mx-5 ">
-          {languageConfig[
-            language === Language.Spanish ? Language.Spanish : Language.English
-          ].navItems.map((item) => (
-            <NavbarItem key={item.href}>
-              <NextLink
-                className={clsx(
-                  linkStyles({
-                    className:
-                      "border-b-2 border-transparent hover:border-b-2 hover:border-current transition-all ease-in-out text-white",
-                  }),
-                  "data-[active=true]:text-primary data-[active=true]:font-medium"
-                )}
-                color="foreground"
-                href={item.href}
-              >
-                {item.label}
-              </NextLink>
-            </NavbarItem>
-          ))}
-        </ul>
-      </NavbarContent>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a
+          href="#void-hero"
+          className="font-display text-lg font-bold tracking-tight text-ink transition-colors hover:text-acid"
+        >
+          MP<span className="text-acid">_</span>
+        </a>
 
-      <NavbarContent
-        className={`hidden sm:flex basis-1/5 sm:basis-full sm:mx-2 md:mx-10 lg:mx-5  transition-all ease-in-out ${
-          !IsScrollTop && "bg-opacity-80 bg-default rounded-b-lg"
-        }`}
-        justify="end"
-      >
-        <NavbarItem className="hidden sm:flex gap-2">
-          <Link isExternal href={siteConfig.links.linkedin} aria-label="Github">
-            <LinkedInIcon className="text-white" />
-          </Link>
-          <Link isExternal href={siteConfig.links.github} aria-label="Github">
-            <GithubIcon className="text-white" />
-          </Link>
-        </NavbarItem>
-        <NavbarItem className="pr-4">
-          <Dropdown>
-            <DropdownTrigger>
-              <Button
-                variant="bordered"
-                className="capitalize border-gray-300 text-white"
-              >
-                <TranslateIcon /> {selectedValue}
-              </Button>
-            </DropdownTrigger>
-            <DropdownMenu
-              aria-label="Single selection actions"
-              variant="bordered"
-              disallowEmptySelection
-              selectionMode="single"
-              selectedKeys={selectedKeys}
-              onSelectionChange={handleLanguageChange}
+        <nav
+          aria-label="Primary"
+          className="hidden items-center gap-7 md:flex"
+        >
+          {copy.nav.map((item) => (
+            <a
+              key={item.href}
+              href={item.href}
+              className="text-sm font-medium text-ink-muted transition-colors hover:text-ink"
             >
-              {language === Language.Spanish ? (
-                <DropdownItem key="español">Español</DropdownItem>
+              {item.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-3 md:flex">
+          <div
+            role="group"
+            aria-label="Language switch"
+            className="flex items-center rounded-full border border-white/15 bg-void-layer/70 p-0.5 font-mono text-xs"
+          >
+            <button
+              type="button"
+              onClick={() => toggleLanguage(Language.Spanish)}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                locale === "spanish"
+                  ? "bg-acid font-semibold text-void"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              ES
+            </button>
+            <button
+              type="button"
+              onClick={() => toggleLanguage(Language.English)}
+              className={`rounded-full px-2.5 py-1 transition-colors ${
+                locale === "english"
+                  ? "bg-acid font-semibold text-void"
+                  : "text-ink-muted hover:text-ink"
+              }`}
+            >
+              EN
+            </button>
+          </div>
+
+          <Link
+            href="/cv"
+            className="rounded-full border border-white/20 px-4 py-1.5 font-mono text-xs font-medium text-ink transition-colors hover:border-acid hover:text-acid"
+          >
+            {copy.cvButton}
+          </Link>
+        </div>
+
+        {/* Mobile menu button */}
+        <div className="flex items-center gap-2 md:hidden">
+          <button
+            type="button"
+            onClick={() =>
+              toggleLanguage(
+                locale === "spanish" ? Language.English : Language.Spanish
+              )
+            }
+            className="rounded-full border border-white/15 bg-void-layer/80 px-2.5 py-1 font-mono text-xs text-ink"
+          >
+            {locale === "spanish" ? "EN" : "ES"}
+          </button>
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label={menuOpen ? "Cerrar menú" : "Abrir menú"}
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-white/15 bg-void-layer/80 text-ink"
+          >
+            <svg
+              width="20"
+              height="20"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            >
+              {menuOpen ? (
+                <>
+                  <path d="M18 6L6 18" />
+                  <path d="M6 6l12 12" />
+                </>
               ) : (
-                <DropdownItem key="spanish">Spanish</DropdownItem>
+                <>
+                  <path d="M4 7h16" />
+                  <path d="M4 12h16" />
+                  <path d="M4 17h16" />
+                </>
               )}
-              {language === Language.Spanish ? (
-                <DropdownItem key="ingles">Ingles</DropdownItem>
-              ) : (
-                <DropdownItem key="english">English</DropdownItem>
-              )}
-            </DropdownMenu>
-          </Dropdown>
-        </NavbarItem>
-      </NavbarContent>
+            </svg>
+          </button>
+        </div>
+      </div>
 
-      <NavbarContent className="sm:hidden basis-1 pl-4" justify="end">
-        <Link isExternal href={siteConfig.links.linkedin} aria-label="Github">
-          <LinkedInIcon className="text-white" />
-        </Link>
-        <Link isExternal href={siteConfig.links.github} aria-label="Github">
-          <GithubIcon className="text-white" />
-        </Link>
-
-        <NavbarMenuToggle id="menuMobile" />
-      </NavbarContent>
-
-      <NavbarMenu>
-        <div className="mx-4 mt-2 flex flex-col justify-center items-center gap-2">
-          {languageConfig[
-            language === Language.Spanish ? Language.Spanish : Language.English
-          ].navItems.map((item, index) => (
-            <NavbarMenuItem key={`${item}-${index}`}>
-              <Link
-                className="text-white"
+      {/* Mobile navigation drawer */}
+      {menuOpen && (
+        <div className="border-b border-white/10 bg-void/95 px-6 py-5 backdrop-blur-xl md:hidden">
+          <nav className="flex flex-col gap-4">
+            {copy.nav.map((item) => (
+              <a
+                key={item.href}
                 href={item.href}
-                size="lg"
-                onClick={() => {
-                  console.log("click");
-                  if (document.getElementById("menuMobile")) {
-                    const menuMobile = document.getElementById(
-                      "menuMobile"
-                    ) as HTMLElement;
-                    menuMobile.click();
-                  }
-                }}
+                onClick={() => setMenuOpen(false)}
+                className="font-display text-lg font-medium text-ink hover:text-acid"
               >
                 {item.label}
-              </Link>
-            </NavbarMenuItem>
-          ))}
-          <NavbarItem>
-            <Dropdown>
-              <DropdownTrigger>
-                <Button
-                  variant="bordered"
-                  className="capitalize border-gray-300 text-white"
-                >
-                  <TranslateIcon /> {selectedValue}
-                </Button>
-              </DropdownTrigger>
-              <DropdownMenu
-                aria-label="Single selection actions"
-                variant="bordered"
-                disallowEmptySelection
-                selectionMode="single"
-                selectedKeys={selectedKeys}
-                onSelectionChange={handleLanguageChange}
+              </a>
+            ))}
+            <div className="mt-2 flex flex-wrap items-center gap-3 border-t border-white/10 pt-4">
+              <Link
+                href="/cv"
+                onClick={() => setMenuOpen(false)}
+                className="rounded-full bg-acid px-4 py-2 text-xs font-semibold text-void"
               >
-                {language === Language.Spanish ? (
-                  <DropdownItem key="español">Español</DropdownItem>
-                ) : (
-                  <DropdownItem key="spanish">Spanish</DropdownItem>
-                )}
-                {language === Language.Spanish ? (
-                  <DropdownItem key="ingles">Ingles</DropdownItem>
-                ) : (
-                  <DropdownItem key="english">English</DropdownItem>
-                )}
-              </DropdownMenu>
-            </Dropdown>
-          </NavbarItem>
+                {copy.downloadCvFull}
+              </Link>
+              <a
+                href={portfolioLinks.github}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-white/20 px-4 py-2 text-xs text-ink"
+              >
+                GitHub
+              </a>
+              <a
+                href={portfolioLinks.linkedin}
+                target="_blank"
+                rel="noreferrer"
+                className="rounded-full border border-white/20 px-4 py-2 text-xs text-ink"
+              >
+                LinkedIn
+              </a>
+            </div>
+          </nav>
         </div>
-      </NavbarMenu>
-    </NextUINavbar>
+      )}
+    </header>
   );
 };

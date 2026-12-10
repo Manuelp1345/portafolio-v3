@@ -1,6 +1,144 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-* {
-  scroll-behavior: smooth !important;
+
+:root {
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+  --font-sans: "Manrope", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --void-ground: #05070e;
+  --void-layer: #0a0f1e;
+  --void-monolith: rgba(17, 23, 39, 0.62);
+  --void-border: rgba(226, 236, 255, 0.11);
+  --void-border-strong: rgba(226, 236, 255, 0.22);
+  --ink-primary: #f2f5fa;
+  --ink-secondary: #9aa7c0;
+  --acid-lime: #c8ff00;
+  color-scheme: dark;
+}
+
+html {
+  background-color: var(--void-ground);
+  color: var(--ink-primary);
+  scroll-behavior: smooth;
+  scrollbar-color: rgba(200, 255, 0, 0.35) #05070e;
+  scrollbar-width: thin;
+}
+
+body {
+  background-color: var(--void-ground);
+  color: var(--ink-primary);
+  overflow-x: clip;
+  caret-color: var(--acid-lime);
+}
+
+/* Themed browser surfaces */
+::selection {
+  background-color: var(--acid-lime);
+  color: #05070e;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #05070e;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(226, 236, 255, 0.16);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(200, 255, 0, 0.55);
+}
+
+:focus-visible {
+  outline: 2px solid var(--acid-lime);
+  outline-offset: 3px;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Atmospheric translucent monolith surface */
+.monolith-surface {
+  background: linear-gradient(
+    180deg,
+    rgba(22, 30, 52, 0.64) 0%,
+    rgba(11, 15, 28, 0.72) 100%
+  );
+  border: 1px solid var(--void-border);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    0 24px 60px -24px rgba(0, 0, 0, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+.monolith-surface-interactive {
+  transition:
+    border-color 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.monolith-surface-interactive:hover,
+.monolith-surface-interactive:focus-within {
+  border-color: rgba(200, 255, 0, 0.52);
+  box-shadow:
+    inset 0 1px 0 rgba(200, 255, 0, 0.24),
+    0 28px 70px -22px rgba(0, 0, 0, 0.92);
+}
+
+/* Native CSS Scroll-Driven Animations (progressive enhancement with feature detection) */
+@keyframes monolith-rise {
+  from {
+    opacity: 0.92;
+    transform: translate3d(0, 32px, 0) scale(0.965);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes horizon-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+  .scroll-monolith-reveal {
+    animation: monolith-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 5% cover 32%;
+  }
+
+  .scroll-progress-bar {
+    transform-origin: 0% 50%;
+    animation: horizon-progress linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+
+/* Mandatory reduced-motion safety */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .scroll-monolith-reveal,
+  .scroll-progress-bar {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }

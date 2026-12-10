@@ -1,0 +1,22 @@
+{
+  "world": "digital-design-canon-console-dashboard-atmosphere",
+  "seedReference": "seed:3a141a43329a29e1",
+  "mode": "experience",
+  "colors": {
+    "voidGround": "#05070e",
+    "voidDeep": "#03050a",
+    "voidLayer": "#0a0f1e",
+    "monolith": "rgba(17, 23, 39, 0.62)",
+    "border": "rgba(226, 236, 255, 0.11)",
+    "inkPrimary": "#f2f5fa",
+    "inkMuted": "#9aa7c0",
+    "inkSubtle": "#657491",
+    "acidLime": "#c8ff00",
+    "acidDim": "#a3d100"
+  },
+  "typography": {
+    "display": "Bricolage Grotesque",
+    "sans": "Manrope",
+    "mono": "JetBrains Mono"
+  }
+}
